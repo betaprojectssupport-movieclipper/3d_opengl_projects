@@ -1,10 +1,5 @@
-#include <GL/glew.h>
-#include <GLFW/glfw3.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <cmath>
 #include "engine.h"
-
+// please note it uses the same structure as pong but just engine.h and main.cpp are different
 int main(void)
 {
     const float SCREEN_WIDTH = 2560.0f;
