@@ -3,7 +3,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
-// uses same architecure as the pong game
+
 #include "engine.h"
 
 struct ShaderProgramSource
@@ -131,13 +131,6 @@ struct Square
     }
 };
 
-bool CheckCollision(const Square& a, const Square& b)
-{
-    bool overlapX = std::abs(a.pos.x - b.pos.x) < (a.scale.x * 0.5f + b.scale.x * 0.5f);
-    bool overlapY = std::abs(a.pos.y - b.pos.y) < (a.scale.y * 0.5f + b.scale.y * 0.5f);
-    return overlapX && overlapY;
-}
-
 int main(void)
 {
     const float SCREEN_WIDTH = 800.0f;
@@ -196,12 +189,12 @@ int main(void)
     dvd.scale = glm::vec2(150.0f, 100.0f);
     dvd.rainbow = true;
 
+
     glm::vec2 dvdVel(-350.0f, 220.0f);
     float lastFrame = 0.0f;
 
     while (!glfwWindowShouldClose(window))
     {
-
         float currentFrame = (float)glfwGetTime();
         float deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
@@ -211,17 +204,36 @@ int main(void)
 
         dvd.pos += dvdVel * deltaTime;
 
+        float halfW = dvd.scale.x * 0.5f;
+        float halfH = dvd.scale.y * 0.5f;
+        bool hitX = false;
+        bool hitY = false;
 
-        if (dvd.pos.y + 50.0f >= SCREEN_HEIGHT || dvd.pos.y - 50.0f <= 0.0f)
-        {
-            dvdVel.y = -dvdVel.y;
+        if (dvd.pos.x - halfW <= 0.0f) {
+            dvd.pos.x = halfW;
+            dvdVel.x = std::abs(dvdVel.x);
+            hitX = true;
+        }
+        else if (dvd.pos.x + halfW >= SCREEN_WIDTH) {
+            dvd.pos.x = SCREEN_WIDTH - halfW;
+            dvdVel.x = -std::abs(dvdVel.x);
+            hitX = true;
         }
 
-        if (dvd.pos.x - 75.0f <= 0.0f || dvd.pos.x + 75.0f >= SCREEN_WIDTH)
-        {
-            dvdVel.x = -dvdVel.x;
+        if (dvd.pos.y - halfH <= 0.0f) {
+            dvd.pos.y = halfH;
+            dvdVel.y = std::abs(dvdVel.y);
+            hitY = true;
+        }
+        else if (dvd.pos.y + halfH >= SCREEN_HEIGHT) {
+            dvd.pos.y = SCREEN_HEIGHT - halfH;
+            dvdVel.y = -std::abs(dvdVel.y);
+            hitY = true;
         }
 
+        if (hitX && hitY) {
+            std::cout << "WOOHOO!! CORNER HIT!" << std::endl;
+        }
 
         dvd.UpdateRainbow(deltaTime);
         dvd.Draw(shader);
@@ -229,6 +241,7 @@ int main(void)
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
+
 
     glDeleteProgram(shader);
     glfwTerminate();
